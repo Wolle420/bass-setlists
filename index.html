@@ -136,8 +136,8 @@ body.dragging-on{cursor:grabbing;-webkit-user-select:none;user-select:none}
       <button class="pri" id="btn-import">+ Cheatsheet importieren</button>
       <button class="ghost" id="btn-backup">Sicherung speichern</button>
       <button class="ghost" id="btn-restore">Sicherung laden</button>
-      <input id="restore-file" type="file" accept=".json,application/json" hidden>
-      <input id="file" type="file" accept=".pdf,.html,.htm,.txt,application/pdf,text/html,text/plain" multiple hidden>
+      <input id="restore-file" type="file" hidden>
+      <input id="file" type="file" multiple hidden>
     </div>
     <ul class="sheets" id="sheets"></ul>
     <div class="drop" id="drop">PDF, HTML oder TXT hier ablegen oder oben auf „importieren“ tippen. Der Dateiname wird zum Songtitel.</div>
@@ -241,7 +241,8 @@ async function importFiles(files){
         await db.collection('sheets').add({...base,title:tt||base.title,kind:'html',html:t.slice(0,240000)});
       }else if(ext==='txt'){
         await db.collection('sheets').add({...base,kind:'text',text:(await f.text()).slice(0,240000)});
-      }else throw new Error('Nur PDF, HTML oder TXT');
+      }else if(ext==='json'){const n=await restoreBackup(JSON.parse(await f.text()));status(n+' Cheatsheets aus der Sicherung übernommen.');setTimeout(()=>status(''),4000);continue}
+      else throw new Error('Nur PDF, HTML, TXT oder eine Sicherung (.json)');
       status('');
     }catch(e){status('Import fehlgeschlagen ('+f.name+'): '+(e.message||e.code||e));return}
   }
@@ -589,6 +590,7 @@ $('btn-backup').onclick=async()=>{
 };
 $('btn-restore').onclick=()=>$('restore-file').click();
 $('restore-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!/\.json$/i.test(f.name)&&!/json|text/.test(f.type)){status('Bitte die Datei „Bass-Setlists-Sicherung.json“ auswählen.');return}
   try{status('Sicherung wird geladen …');const n=await restoreBackup(JSON.parse(await f.text()));status(n+' Cheatsheets aus der Sicherung übernommen.');setTimeout(()=>status(''),4000)}
   catch(err){status('Sicherung konnte nicht geladen werden: '+(err.message||err))}};
 

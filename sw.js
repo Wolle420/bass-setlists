@@ -1,5 +1,5 @@
 // Offline cache for Bass Setlists. Bump VERSION whenever a file changes.
-const VERSION='bass-setlists-v2';
+const VERSION='bass-setlists-v3';
 const FILES=['./','index.html','manifest.webmanifest','lib/pdf.min.js','lib/pdf.worker.min.js','lib/pdf-lib.min.js',
   'fonts/barlow-condensed-latin-800-normal.woff2','fonts/jetbrains-mono-latin-700-normal.woff2',
   'icons/icon-180.png','icons/icon-192.png','icons/icon-512.png'];
