@@ -1,0 +1,14 @@
+// Offline cache for Bass Setlists. Bump VERSION whenever a file changes.
+const VERSION='bass-setlists-v1';
+const FILES=['./','index.html','manifest.webmanifest','lib/pdf.min.js','lib/pdf.worker.min.js','lib/pdf-lib.min.js',
+  'fonts/barlow-condensed-latin-800-normal.woff2','fonts/jetbrains-mono-latin-700-normal.woff2',
+  'icons/icon-180.png','icons/icon-192.png','icons/icon-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{
+  if(e.request.method!=='GET')return;
+  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(hit=>{
+    if(hit)return hit;
+    return fetch(e.request).catch(()=>e.request.mode==='navigate'?caches.match('index.html'):Response.error());
+  }));
+});

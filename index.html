@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bass Setlists</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Setlists">
+<meta name="theme-color" content="#ffd400">
+<style>
+@font-face{font-family:"Barlow Condensed";font-weight:800;font-display:swap;src:url(fonts/barlow-condensed-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:700;font-display:swap;src:url(fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2")}
+/* VOICE everyday, a working tool for the stage
+   IDEA a setlist written in marker on gaffer tape at the foot of the mic stand
+   PICTURE the open setlist itself, large, numbered like a taped set; the reader is the sheet full screen
+   COLOUR white / near-black ground, black ink, gaffer-tape yellow, one red for "live"
+   TYPE Barlow Condensed 800 (marker) + Inter; tabs in JetBrains Mono
+   LAYOUT top bar with two tabs; library list or setlist editor below; reader takes the whole screen */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111111);--ink:light-dark(#141414,#f2f2f2);--mut:light-dark(#5d5d5d,#a8a8a8);--line:light-dark(#e3e3e3,#2b2b2b);--card:light-dark(#f6f6f4,#1a1a1a);--tape:#ffd400;--tapeInk:#141414;--red:#e0261b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,"Helvetica Neue",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1.5px solid var(--ink);background:transparent;border-radius:8px;padding:10px 16px;min-height:44px;font-weight:600}
+button:active{transform:translateY(1px)}
+button.pri{background:var(--tape);color:var(--tapeInk);border-color:var(--tape)}
+button.ghost{border-color:var(--line)}
+button.icon{padding:8px 12px;min-width:44px}
+input,textarea,select{font-size:16px;border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 12px;min-height:44px;width:100%}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--tape);border-color:var(--ink)}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-block:12px}
+h1{font:800 34px/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0;margin-right:auto}
+h1 span{background:var(--tape);color:var(--tapeInk);padding:0 8px;border-radius:3px}
+.tabs{display:flex;gap:4px;background:var(--card);border-radius:10px;padding:4px}
+.tabs button{border:0;border-radius:7px;font-weight:600;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+main{padding-block:20px 60px}
+h2{font:800 28px/1.1 "Barlow Condensed",sans-serif;margin:0 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--mut);font-size:14px}
+.status{font-size:14px;color:var(--mut);padding:10px 0}
+.sheets{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.sheet{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:10px 10px 10px 14px;background:var(--card)}
+.sheet .t{flex:1;font-weight:600;cursor:pointer;line-height:1.25}
+.sheet .t small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.kind{font:700 12px/1 "JetBrains Mono",monospace;border:1.5px solid var(--ink);border-radius:4px;padding:4px 5px}
+.drop{margin-top:16px;border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--mut)}
+.drop.on{border-color:var(--tape);background:color-mix(in srgb,var(--tape) 12%,transparent)}
+.sl-grid{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:24px;align-items:start}
+.sl-list{display:flex;flex-direction:column;gap:6px}
+.sl-list button{text-align:left;border-color:var(--line);display:flex;justify-content:space-between;gap:8px}
+.sl-list button[aria-current=true]{border-color:var(--ink);background:var(--card)}
+.tape{background:var(--tape);color:var(--tapeInk);border-radius:4px;padding:18px 18px 22px;box-shadow:0 1px 0 rgba(0,0,0,.15);transform:rotate(-.4deg)}
+.tape input{background:transparent;border:0;border-bottom:2px solid rgba(0,0,0,.25);border-radius:0;color:var(--tapeInk);font:800 32px/1.1 "Barlow Condensed",sans-serif;padding:4px 0}
+.tape .meta{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+.tape .meta input{font:600 16px -apple-system,system-ui,sans-serif;width:auto;flex:1 1 140px}
+.songs{list-style:none;margin:14px 0 0;padding:0;counter-reset:s}
+.songs li{counter-increment:s;display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1.5px solid rgba(0,0,0,.18)}
+.songs li::before{content:counter(s);font:800 26px/1 "Barlow Condensed",sans-serif;width:1.6em;text-align:right;flex:none}
+.songs .n{flex:1;font:800 26px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.01em;cursor:pointer}
+.songs button{border-color:rgba(0,0,0,.35);color:var(--tapeInk);padding:6px 10px;min-height:40px;min-width:40px}
+.songs .empty{font:600 16px -apple-system,system-ui,sans-serif;opacity:.7;padding:12px 0}
+.songs .empty::before{content:none}
+.adder{margin-top:16px}
+.adder ul{list-style:none;padding:0;margin:8px 0 0;max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.adder li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-bottom:1px solid var(--line)}
+.adder li:last-child{border-bottom:0}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:color-mix(in srgb,var(--red) 12%,transparent);border-radius:8px;padding:8px 10px;margin-top:10px}
+/* reader */
+#reader{position:fixed;inset:0;z-index:20;background:#fff;color:#111;display:flex;flex-direction:column}
+#reader.dark{background:#000;color:#f4f4f4}
+.rbar{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid rgba(128,128,128,.3);flex-wrap:wrap}
+.rbar button{border-color:rgba(128,128,128,.5);color:inherit;padding:6px 12px;min-height:44px}
+.rtitle{flex:1 1 220px;font:800 24px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rpos{font:700 15px "JetBrains Mono",monospace;white-space:nowrap}
+.rnext{font-size:13px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:28ch}
+#rbody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));position:relative}
+#rbody pre{font:700 20px/1.35 "JetBrains Mono",ui-monospace,monospace;margin:0;white-space:pre}
+#rbody .html{font-size:18px;max-width:none}
+#rbody .html pre,#rbody .html code{font-family:"JetBrains Mono",monospace;font-weight:700}
+#rbody canvas{display:block;margin:0 auto 12px;background:#fff}
+#reader.dark canvas{filter:invert(1) hue-rotate(180deg)}
+.zone{position:fixed;top:30%;bottom:10%;width:18%;z-index:21}
+.zone.l{left:0}.zone.r{right:0}
+.flash{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);background:var(--tape);color:#111;font:800 28px "Barlow Condensed";padding:10px 22px;border-radius:6px;z-index:22;pointer-events:none;opacity:0;transition:opacity .3s}
+.flash.on{opacity:1;transition:none}
+@media(max-width:1000px){.rnext{display:none}}
+@media(max-width:760px){.sl-grid{grid-template-columns:minmax(0,1fr)}h1{font-size:28px}}
+@media(prefers-reduced-motion:reduce){.flash{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap bar">
+  <h1><span>Bass</span> Setlists</h1>
+  <div class="tabs" role="tablist">
+    <button id="tab-lib" role="tab" aria-selected="true">Cheatsheets</button>
+    <button id="tab-sets" role="tab" aria-selected="false">Setlists</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <div id="status" class="status">Lade deine Sammlung …</div>
+
+  <section id="v-lib">
+    <div class="row">
+      <input id="q" type="search" placeholder="Song suchen" style="flex:1 1 220px">
+      <button class="pri" id="btn-import">+ Cheatsheet importieren</button>
+      <button class="ghost" id="btn-backup">Sicherung speichern</button>
+      <button class="ghost" id="btn-restore">Sicherung laden</button>
+      <input id="restore-file" type="file" accept=".json,application/json" hidden>
+      <input id="file" type="file" accept=".pdf,.html,.htm,.txt,application/pdf,text/html,text/plain" multiple hidden>
+    </div>
+    <ul class="sheets" id="sheets"></ul>
+    <div class="drop" id="drop">PDF, HTML oder TXT hier ablegen oder oben auf „importieren“ tippen. Der Dateiname wird zum Songtitel.</div>
+    <p class="muted" id="store-info" style="margin-top:14px"></p>
+  </section>
+
+  <section id="v-sets" hidden>
+    <div class="sl-grid">
+      <div>
+        <div class="row" style="margin-bottom:10px"><h2 style="margin:0;flex:1">Setlists</h2><button class="pri" id="btn-newset">+ Neu</button></div>
+        <div class="sl-list" id="sl-list"></div>
+      </div>
+      <div id="sl-edit"></div>
+    </div>
+  </section>
+</main>
+
+<div id="reader" hidden>
+  <div class="rbar">
+    <button id="r-close" aria-label="Schließen">✕</button>
+    <div class="rtitle" id="r-title"></div>
+    <span class="rnext" id="r-next"></span>
+    <span class="rpos" id="r-pos"></span>
+    <button id="r-prev" aria-label="Vorheriger Song">◀</button>
+    <button id="r-nextb" aria-label="Nächster Song">▶</button>
+    <button id="r-minus" aria-label="Kleiner">A−</button>
+    <button id="r-fit">Breite</button>
+    <button id="r-plus" aria-label="Größer">A+</button>
+    <button id="r-dark">Bühne</button>
+  </div>
+  <div id="rbody"></div>
+  <div class="zone l" id="z-l"></div><div class="zone r" id="z-r"></div>
+  <div class="flash" id="flash"></div>
+</div>
+
+<script src="lib/pdf.min.js"></script>
+<script src="lib/pdf-lib.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';
+
+let pdfMsg='',downloads=null,db=null,assets=null,sheets=[],sets=[],curSet=ls.get('curSet',null),confirmDel=null,addQ='';
+const pdfCache=new Map();
+const status=t=>{$('status').textContent=t||'';$('status').hidden=!t};
+
+/* ---------- tabs ---------- */
+function tab(which){
+  $('tab-lib').setAttribute('aria-selected',which==='lib');$('tab-sets').setAttribute('aria-selected',which==='sets');
+  $('v-lib').hidden=which!=='lib';$('v-sets').hidden=which!=='sets';ls.set('tab',which);
+}
+$('tab-lib').onclick=()=>tab('lib');$('tab-sets').onclick=()=>tab('sets');
+tab(ls.get('tab','lib'));
+
+/* ---------- library ---------- */
+const byTitle=(a,b)=>a.title.localeCompare(b.title,'de',{sensitivity:'base'});
+const kindLabel={pdf:'PDF',html:'HTML',text:'TXT'};
+function renderLib(){
+  const q=$('q').value.trim().toLowerCase();
+  const list=sheets.filter(s=>!q||s.title.toLowerCase().includes(q)).sort(byTitle);
+  $('sheets').innerHTML=list.map(s=>{
+    const used=sets.filter(x=>(x.items||[]).includes(s.id)).length;
+    const del=confirmDel===s.id?`<div class="confirm" style="flex-basis:100%">Wirklich löschen?${used?` Steht in ${used} Setlist${used>1?'s':''}.`:''} <button class="ghost" data-a="del-yes" data-id="${esc(s.id)}">Löschen</button><button class="ghost" data-a="del-no">Abbrechen</button></div>`:'';
+    return `<li class="sheet" style="flex-wrap:wrap"><span class="kind">${kindLabel[s.kind]||'?'}</span><span class="t" data-a="open" data-id="${esc(s.id)}">${esc(s.title)}<small>${used?`in ${used} Setlist${used>1?'s':''}`:'noch in keiner Setlist'}</small></span><button class="icon ghost" data-a="ren" data-id="${esc(s.id)}" aria-label="Umbenennen">✎</button><button class="icon ghost" data-a="del" data-id="${esc(s.id)}" aria-label="Löschen">✕</button>${del}</li>`;
+  }).join('')||(db?`<li class="muted">${q?'Nichts gefunden.':'Noch keine Cheatsheets. Importier dein erstes unten.'}</li>`:'');
+}
+$('q').oninput=renderLib;
+$('sheets').onclick=async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const id=b.dataset.id,a=b.dataset.a;
+  if(a==='open')openReader([id],0);
+  if(a==='del'){confirmDel=id;renderLib()}
+  if(a==='del-no'){confirmDel=null;renderLib()}
+  if(a==='del-yes'){confirmDel=null;await deleteSheet(id)}
+  if(a==='ren'){
+    const s=sheets.find(x=>x.id===id);const li=b.closest('li');
+    li.querySelector('.t').outerHTML=`<form class="t" style="display:flex;gap:6px"><input value="${esc(s.title)}" aria-label="Titel"><button class="pri">OK</button></form>`;
+    const f=li.querySelector('form');f.querySelector('input').focus();
+    f.onsubmit=async ev=>{ev.preventDefault();const t=f.querySelector('input').value.trim();if(t)await db.doc('sheets/'+id).update({title:t});renderLib()};
+  }
+};
+async function deleteSheet(id){
+  const s=sheets.find(x=>x.id===id);if(!s)return;
+  for(const x of sets){if((x.items||[]).includes(id))await db.doc('setlists/'+x.id).update({items:x.items.filter(i=>i!==id)})}
+  await db.doc('sheets/'+id).delete();
+  if(s.assetId&&assets){try{await assets.delete(s.assetId)}catch(e){}}
+}
+
+/* import */
+const niceTitle=n=>n.replace(/\.(pdf|html?|txt)$/i,'').replace(/[-_]+/g,' ').replace(/\b(cheatsheet|bass)\b/gi,'').replace(/\s+/g,' ').trim().replace(/\b\w/g,c=>c.toUpperCase())||n;
+async function importFiles(files){
+  if(!db){status('Der Speicher auf diesem Gerät ist nicht verfügbar.');return}
+  for(const f of files){
+    const ext=(f.name.split('.').pop()||'').toLowerCase();
+    status('Importiere '+f.name+' …');
+    try{
+      const base={title:niceTitle(f.name),file:f.name,added:Date.now()};
+      if(ext==='pdf'){
+        if(!assets)throw new Error('PDF-Upload ist hier nicht erlaubt');
+        const r=await assets.upload(f,{type:'application/pdf'});
+        await db.collection('sheets').add({...base,kind:'pdf',assetId:r.id});
+      }else if(ext==='html'||ext==='htm'){
+        const t=await f.text();const tt=(new DOMParser().parseFromString(t,'text/html').title||'').trim();
+        await db.collection('sheets').add({...base,title:tt||base.title,kind:'html',html:t.slice(0,240000)});
+      }else if(ext==='txt'){
+        await db.collection('sheets').add({...base,kind:'text',text:(await f.text()).slice(0,240000)});
+      }else throw new Error('Nur PDF, HTML oder TXT');
+      status('');
+    }catch(e){status('Import fehlgeschlagen ('+f.name+'): '+(e.message||e.code||e));return}
+  }
+}
+$('btn-import').onclick=()=>$('file').click();
+$('file').onchange=e=>{importFiles([...e.target.files]);e.target.value=''};
+const dz=$('drop');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('on')}));
+dz.addEventListener('drop',e=>importFiles([...e.dataTransfer.files]));
+dz.onclick=()=>$('file').click();
+
+/* ---------- setlists ---------- */
+const fmtDate=d=>{if(!d)return'';const [y,m,t]=d.split('-');return t&&m?`${t}.${m}.${y}`:d};
+function renderSets(){
+  sets.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||0)-(a.created||0));
+  if(!sets.find(s=>s.id===curSet))curSet=sets[0]?.id||null;
+  $('sl-list').innerHTML=sets.map(s=>`<button data-id="${esc(s.id)}" aria-current="${s.id===curSet}"><span>${esc(s.name||'Ohne Namen')}</span><span class="muted">${esc(fmtDate(s.date))} · ${(s.items||[]).length}</span></button>`).join('')||'<p class="muted">Noch keine Setlist.</p>';
+  const s=sets.find(x=>x.id===curSet);
+  if(!s){$('sl-edit').innerHTML=db?'<p class="muted">Leg mit „+ Neu“ deine erste Setlist an.</p>':'';return}
+  const items=(s.items||[]).map(id=>sheets.find(x=>x.id===id)).filter(Boolean);
+  const q=addQ.toLowerCase();
+  const avail=sheets.filter(x=>!q||x.title.toLowerCase().includes(q)).sort(byTitle);
+  const keepFocus=document.activeElement?.id;
+  $('sl-edit').innerHTML=`
+    <div class="row" style="margin-bottom:12px"><button class="pri" id="btn-play" ${items.length?'':'disabled'} style="flex:1">▶ Setlist spielen</button><button id="btn-pdf" ${items.length?'':'disabled'}>Als PDF</button><button class="ghost" id="btn-delset">Setlist löschen</button></div>
+    <div id="pdf-msg" class="muted" style="margin:-4px 0 12px" ${pdfMsg?'':'hidden'}>${esc(pdfMsg)}</div>
+    ${confirmDel==='set:'+s.id?`<div class="confirm" style="margin-bottom:12px">„${esc(s.name)}“ löschen? Die Cheatsheets bleiben erhalten. <button class="ghost" id="delset-yes">Löschen</button><button class="ghost" id="delset-no">Abbrechen</button></div>`:''}
+    <div class="tape">
+      <input id="s-name" value="${esc(s.name)}" placeholder="Name, z. B. Sommerfest" aria-label="Name">
+      <div class="meta"><input id="s-date" type="date" value="${esc(s.date)}" aria-label="Datum"><input id="s-venue" value="${esc(s.venue)}" placeholder="Ort" aria-label="Ort"></div>
+      <ol class="songs">${items.map((x,i)=>`<li><span class="n" data-a="play" data-i="${i}">${esc(x.title)}</span><button data-a="up" data-i="${i}" ${i?'':'disabled'} aria-label="Nach oben">▲</button><button data-a="down" data-i="${i}" ${i<items.length-1?'':'disabled'} aria-label="Nach unten">▼</button><button data-a="rm" data-i="${i}" aria-label="Entfernen">✕</button></li>`).join('')||'<li class="empty">Noch leer. Füg unten Songs hinzu.</li>'}</ol>
+    </div>
+    <div class="adder"><h2 style="font-size:22px;margin:0 0 8px">Songs hinzufügen</h2>
+      <input id="add-q" type="search" placeholder="Aus deinen Cheatsheets suchen" value="${esc(addQ)}">
+      <ul>${avail.map(x=>`<li><span>${esc(x.title)}</span><button class="ghost" data-add="${esc(x.id)}">+ Hinzufügen</button></li>`).join('')||'<li class="muted">Keine Cheatsheets gefunden.</li>'}</ul>
+    </div>`;
+  if(keepFocus==='add-q'){const i=$('add-q');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+  const save=(k,v)=>db.doc('setlists/'+s.id).update({[k]:v});
+  $('s-name').onchange=e=>save('name',e.target.value.trim());
+  $('s-date').onchange=e=>save('date',e.target.value);
+  $('s-venue').onchange=e=>save('venue',e.target.value.trim());
+  $('btn-play').onclick=()=>openReader(s.items.filter(id=>sheets.find(x=>x.id===id)),0,s.name);
+  $('btn-delset').onclick=()=>{confirmDel='set:'+s.id;renderSets()};
+  $('btn-pdf').onclick=()=>exportPdf(s);
+  if($('delset-no'))$('delset-no').onclick=()=>{confirmDel=null;renderSets()};
+  if($('delset-yes'))$('delset-yes').onclick=async()=>{confirmDel=null;await db.doc('setlists/'+s.id).delete()};
+  $('add-q').oninput=e=>{addQ=e.target.value;renderSets()};
+  $('sl-edit').querySelector('.adder ul').onclick=e=>{const b=e.target.closest('[data-add]');if(b)save('items',[...(s.items||[]),b.dataset.add])};
+  $('sl-edit').querySelector('.songs').onclick=e=>{
+    const b=e.target.closest('[data-a]');if(!b)return;const i=+b.dataset.i;const ids=(s.items||[]).filter(id=>sheets.find(x=>x.id===id));
+    if(b.dataset.a==='play')return openReader(ids,i,s.name);
+    if(b.dataset.a==='rm')ids.splice(i,1);
+    if(b.dataset.a==='up'&&i>0)[ids[i-1],ids[i]]=[ids[i],ids[i-1]];
+    if(b.dataset.a==='down'&&i<ids.length-1)[ids[i+1],ids[i]]=[ids[i],ids[i+1]];
+    save('items',ids);
+  };
+}
+$('sl-list').onclick=e=>{const b=e.target.closest('[data-id]');if(!b)return;curSet=b.dataset.id;ls.set('curSet',curSet);confirmDel=null;renderSets()};
+$('btn-newset').onclick=async()=>{
+  if(!db)return;const d=new Date();const today=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const r=await db.collection('setlists').add({name:'Neue Setlist',date:today,venue:'',items:[],created:Date.now()});
+  curSet=r.id;ls.set('curSet',curSet);renderSets();setTimeout(()=>{const n=$('s-name');if(n){n.focus();n.select()}},50);
+};
+
+/* ---------- reader ---------- */
+const R={ids:[],i:0,zoom:ls.get('zoom',1),dark:ls.get('dark',false),name:''};
+function openReader(ids,i,name){
+  R.ids=ids;R.i=i;R.name=name||'';$('reader').hidden=false;document.body.style.overflow='hidden';
+  $('reader').classList.toggle('dark',R.dark);showSheet();
+  if(ids.length>1)ids.forEach(id=>{const s=sheets.find(x=>x.id===id);if(s?.kind==='pdf')loadPdf(s).catch(()=>{})});
+}
+function closeReader(){$('reader').hidden=true;document.body.style.overflow='';$('rbody').innerHTML=''}
+async function loadPdf(s){
+  if(!pdfCache.has(s.assetId))pdfCache.set(s.assetId,local.getBlob(s.assetId).then(b=>{if(!b)throw new Error('PDF-Datei fehlt');return b.arrayBuffer()}).catch(e=>{pdfCache.delete(s.assetId);throw e}));
+  return pdfCache.get(s.assetId);
+}
+function sanitize(html){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  const ok=new Set(['H1','H2','H3','H4','H5','H6','P','PRE','CODE','B','STRONG','I','EM','U','UL','OL','LI','TABLE','THEAD','TBODY','TR','TD','TH','BR','HR','DIV','SPAN','SECTION','ARTICLE','BLOCKQUOTE','SMALL','SUP','SUB','DL','DT','DD']);
+  const out=document.createElement('div');
+  const walk=(src,dst)=>{for(const n of src.childNodes){
+    if(n.nodeType===3){dst.appendChild(document.createTextNode(n.nodeValue));continue}
+    if(n.nodeType!==1)continue;
+    if(['SCRIPT','STYLE','HEAD','TITLE','NOSCRIPT','TEMPLATE','IFRAME','OBJECT'].includes(n.tagName))continue;
+    if(ok.has(n.tagName)){const e=document.createElement(n.tagName);walk(n,e);dst.appendChild(e)}else walk(n,dst);
+  }};
+  walk(doc.body||doc,out);return out;
+}
+let renderToken=0;
+async function showSheet(){
+  const tok=++renderToken;const s=sheets.find(x=>x.id===R.ids[R.i]);const body=$('rbody');body.scrollTop=0;
+  const n=R.ids.length,next=sheets.find(x=>x.id===R.ids[R.i+1]);
+  $('r-title').textContent=s?s.title:'Nicht gefunden';
+  $('r-pos').textContent=n>1?`${R.i+1}/${n}`:'';
+  $('r-next').textContent=next?'Danach: '+next.title:(n>1?'Letzter Song':'');
+  $('r-prev').hidden=$('r-nextb').hidden=$('z-l').hidden=$('z-r').hidden=n<2;
+  $('r-dark').textContent=R.dark?'Hell':'Bühne';
+  if(!s){body.innerHTML='<p>Dieses Cheatsheet gibt es nicht mehr.</p>';return}
+  if(s.kind==='text'){const pre=document.createElement('pre');pre.textContent=s.text||'';body.replaceChildren(pre);fitText(pre);return}
+  if(s.kind==='html'){const d=sanitize(s.html||'');d.className='html';body.replaceChildren(d);d.querySelectorAll('pre').forEach(fitText);if(R.zoom!==1)d.style.fontSize=18*R.zoom+'px';return}
+  body.innerHTML='<p>PDF wird geladen …</p>';
+  try{
+    if(!window.pdfjsLib)throw new Error('PDF-Anzeige konnte nicht geladen werden');
+    const buf=await loadPdf(s);if(tok!==renderToken)return;
+    const pdf=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;
+    const W=(body.clientWidth-32)*R.zoom,dpr=Math.min(window.devicePixelRatio||1,3),frag=[];
+    for(let p=1;p<=pdf.numPages;p++){
+      const page=await pdf.getPage(p);const v0=page.getViewport({scale:1});const sc=W/v0.width;const v=page.getViewport({scale:sc*dpr});
+      const c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.style.width=W+'px';
+      await page.render({canvasContext:c.getContext('2d'),viewport:v}).promise;if(tok!==renderToken)return;frag.push(c);
+    }
+    body.replaceChildren(...frag);
+  }catch(e){if(tok===renderToken)body.innerHTML='<p>PDF konnte nicht angezeigt werden: '+esc(e.message||e)+'</p>'}
+}
+function fitText(pre){
+  const lines=(pre.textContent||'').split('\n');const cols=Math.max(20,...lines.map(l=>l.length));
+  const avail=$('rbody').clientWidth-34;const fs=Math.max(11,Math.min(30,avail/(cols*0.6)))*R.zoom;
+  pre.style.fontSize=fs.toFixed(1)+'px';
+}
+function flash(t){const f=$('flash');f.textContent=t;f.classList.add('on');clearTimeout(flash.t);flash.t=setTimeout(()=>f.classList.remove('on'),500)}
+function go(d){const j=R.i+d;if(j<0||j>=R.ids.length){flash(d>0?'Ende der Setlist':'Erster Song');return}R.i=j;showSheet();flash(`${j+1}. ${(sheets.find(x=>x.id===R.ids[j])||{}).title||''}`)}
+function pedal(d){const b=$('rbody');const atEnd=b.scrollTop+b.clientHeight>=b.scrollHeight-4,atTop=b.scrollTop<=2;
+  if(d>0&&!atEnd)b.scrollBy({top:b.clientHeight*.85,behavior:'smooth'});else if(d<0&&!atTop)b.scrollBy({top:-b.clientHeight*.85,behavior:'smooth'});else go(d)}
+$('r-close').onclick=closeReader;$('r-prev').onclick=()=>go(-1);$('r-nextb').onclick=()=>go(1);
+$('z-l').onclick=()=>go(-1);$('z-r').onclick=()=>go(1);
+const setZoom=z=>{R.zoom=Math.max(.5,Math.min(3,z));ls.set('zoom',R.zoom);showSheet()};
+$('r-minus').onclick=()=>setZoom(R.zoom/1.15);$('r-plus').onclick=()=>setZoom(R.zoom*1.15);$('r-fit').onclick=()=>setZoom(1);
+$('r-dark').onclick=()=>{R.dark=!R.dark;ls.set('dark',R.dark);$('reader').classList.toggle('dark',R.dark);$('r-dark').textContent=R.dark?'Hell':'Bühne'};
+document.addEventListener('keydown',e=>{
+  if($('reader').hidden)return;
+  if(['ArrowRight','PageDown',' ','ArrowDown'].includes(e.key)){e.preventDefault();e.key==='ArrowRight'?go(1):pedal(1)}
+  else if(['ArrowLeft','PageUp','ArrowUp'].includes(e.key)){e.preventDefault();e.key==='ArrowLeft'?go(-1):pedal(-1)}
+  else if(e.key==='Escape')closeReader();
+});
+let sx=null,sy=0;
+$('rbody').addEventListener('touchstart',e=>{if(e.touches.length===1){sx=e.touches[0].clientX;sy=e.touches[0].clientY}else sx=null},{passive:true});
+$('rbody').addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
+  const b=$('rbody');if(Math.abs(dx)>90&&Math.abs(dx)>2*Math.abs(dy)&&b.scrollWidth<=b.clientWidth+2)go(dx<0?1:-1)},{passive:true});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!$('reader').hidden)showSheet()},250)});
+
+/* ---------- offline PDF export ---------- */
+const setMsg=t=>{pdfMsg=t;const m=$('pdf-msg');if(m){m.textContent=t;m.hidden=!t}};
+const winAnsi=t=>String(t||'').replace(/\t/g,'    ').replace(/[‘’]/g,"'").replace(/[“”„]/g,'"').replace(/[–—]/g,'-').replace(/♯/g,'#').replace(/♭/g,'b').replace(/[^\n\x20-\x7e\xa0-\xff]/g,'?');
+function htmlToText(html){const d=sanitize(html);d.style.cssText='position:absolute;left:-99999px;top:0;width:900px;white-space:normal';document.body.appendChild(d);const t=d.innerText;d.remove();return t}
+async function exportPdf(s){
+  if(!window.PDFLib){setMsg('PDF-Werkzeug konnte nicht geladen werden. Seite neu laden.');return}
+  const {PDFDocument,StandardFonts,rgb}=PDFLib;
+  const ids=(s.items||[]).filter(id=>sheets.find(x=>x.id===id));if(!ids.length)return;
+  $('btn-pdf').disabled=true;
+  try{
+    const out=await PDFDocument.create();out.setTitle(s.name||'Setlist');
+    const H=await out.embedFont(StandardFonts.HelveticaBold),Hr=await out.embedFont(StandardFonts.Helvetica),M=await out.embedFont(StandardFonts.CourierBold);
+    const PW=595.28,PH=841.89,MX=36,ink=rgb(.08,.08,.08),grey=rgb(.4,.4,.4);
+    // cover
+    let pg=out.addPage([PW,PH]);
+    pg.drawRectangle({x:0,y:PH-120,width:PW,height:120,color:rgb(1,.83,0)});
+    pg.drawText(winAnsi(s.name||'Setlist'),{x:MX,y:PH-78,size:34,font:H,color:ink});
+    const meta=[fmtDate(s.date),s.venue].filter(Boolean).join('  ·  ');
+    if(meta)pg.drawText(winAnsi(meta),{x:MX,y:PH-104,size:13,font:Hr,color:ink});
+    const fsL=Math.max(14,Math.min(30,(PH-200)/ids.length/1.35));let y=PH-120-fsL*1.8;const coverLinks=[],starts=[],backLinks=[];
+    ids.forEach((id,i)=>{const t=sheets.find(x=>x.id===id).title;if(y<40){pg=out.addPage([PW,PH]);y=PH-60}
+      coverLinks.push({page:pg,rect:[MX,y-fsL*.3,PW-MX,y+fsL*1.05],i});
+      pg.drawText(String(i+1),{x:MX+30-H.widthOfTextAtSize(String(i+1),fsL),y,size:fsL,font:H,color:grey});
+      pg.drawText(winAnsi(t).toUpperCase(),{x:MX+44,y,size:fsL,font:H,color:ink});y-=fsL*1.35});
+    const coverPage=out.getPage(0);
+    for(let i=0;i<ids.length;i++){
+      starts[i]=out.getPageCount();
+      const sh=sheets.find(x=>x.id===ids[i]);setMsg(`Baue PDF … ${i+1}/${ids.length}: ${sh.title}`);
+      if(sh.kind==='pdf'){
+        const src=await PDFDocument.load((await loadPdf(sh)).slice(0),{ignoreEncryption:true});
+        const pages=await out.copyPages(src,src.getPageIndices());pages.forEach(p=>out.addPage(p));continue;
+      }
+      const lines=winAnsi(sh.kind==='html'?htmlToText(sh.html):sh.text).replace(/\s+$/,'').split('\n');
+      const cols=Math.max(30,...lines.map(l=>l.length));const fs=Math.min(15,(PW-2*MX)/(cols*0.6));const lh=fs*1.32;
+      let pn=0,yy=0;
+      const head=()=>{pg=out.addPage([PW,PH]);pn++;pg.drawText(winAnsi(`${i+1}. ${sh.title}`).toUpperCase()+(pn>1?'  (Forts.)':''),{x:MX,y:PH-56,size:22,font:H,color:ink});backLinks.push({page:pg,rect:[MX,PH-64,PW-MX,PH-30]});
+        pg.drawText('Zur Liste',{x:PW-MX-Hr.widthOfTextAtSize('Zur Liste',10),y:PH-30,size:10,font:Hr,color:grey});
+        pg.drawText(winAnsi(`${s.name||'Setlist'}  ·  Song ${i+1}/${ids.length}`+(i+1<ids.length?`  ·  danach: ${sheets.find(x=>x.id===ids[i+1]).title}`:'')),{x:MX,y:24,size:9,font:Hr,color:grey});yy=PH-56-30};
+      head();
+      for(const l of lines){if(yy<40)head();if(l)pg.drawText(l,{x:MX,y:yy,size:fs,font:M,color:ink});yy-=lh}
+    }
+    // links: cover -> songs, song header -> cover, plus bookmarks
+    const {PDFName,PDFHexString}=PDFLib;const ctx=out.context;
+    const addLink=(page,rect,target)=>{const a=ctx.register(ctx.obj({Type:'Annot',Subtype:'Link',Rect:rect,Border:[0,0,0],Dest:[target.ref,'XYZ',null,null,null]}));page.node.addAnnot(a)};
+    coverLinks.forEach(l=>addLink(l.page,l.rect,out.getPage(starts[l.i])));
+    backLinks.forEach(l=>addLink(l.page,l.rect,coverPage));
+    const outRef=ctx.nextRef(),itemRefs=ids.map(()=>ctx.nextRef());
+    ids.forEach((id,i)=>{const d={Title:PDFHexString.fromText(`${i+1}. ${sheets.find(x=>x.id===id).title}`),Parent:outRef,Dest:[out.getPage(starts[i]).ref,'XYZ',null,null,null]};
+      if(i>0)d.Prev=itemRefs[i-1];if(i<ids.length-1)d.Next=itemRefs[i+1];ctx.assign(itemRefs[i],ctx.obj(d))});
+    ctx.assign(outRef,ctx.obj({Type:'Outlines',First:itemRefs[0],Last:itemRefs[ids.length-1],Count:ids.length}));
+    out.catalog.set(PDFName.of('Outlines'),outRef);
+    const bytes=await out.save();
+    const fname=(s.name||'Setlist').replace(/[\\/:*?"<>|]+/g,' ').trim()+(s.date?' '+s.date:'')+'.pdf';
+    setMsg('Speichern …');
+    if(!downloads){setMsg('Speichern ist in dieser Ansicht nicht möglich. Öffne die App im Browser.');return}
+    const r=await downloads.save({filename:fname,data:new Blob([bytes],{type:'application/pdf'})});
+    setMsg(r?.status==='saved'?`„${fname}“ ist fertig.`:'');
+  }catch(e){setMsg(e?.code==='cancelled'||e?.code==='declined'?'':'PDF-Export fehlgeschlagen: '+(e.message||e.code||e))}
+  finally{const b=$('btn-pdf');if(b)b.disabled=false}
+}
+
+/* ---------- local storage on this device (IndexedDB) ---------- */
+const local=(()=>{
+  let dbp=null;const listeners={sheets:[],setlists:[]};
+  const open=()=>dbp||(dbp=new Promise((res,rej)=>{const r=indexedDB.open('bass-setlists',1);
+    r.onupgradeneeded=()=>{const d=r.result;['sheets','setlists','blobs'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n)})};
+    r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  const tx=async(store,mode,fn)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction(store,mode);const st=t.objectStore(store);let out;const r=fn(st);if(r)r.onsuccess=()=>{out=r.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('Speichern abgebrochen (Speicher voll?)'))})};
+  const all=async store=>{const d=await open();return new Promise((res,rej)=>{const out=[];const r=d.transaction(store).objectStore(store).openCursor();r.onsuccess=()=>{const c=r.result;if(c){out.push({...c.value,id:c.key});c.continue()}else res(out)};r.onerror=()=>rej(r.error)})};
+  const emit=async name=>{const rows=await all(name);const snap={docs:rows.map(x=>({id:x.id,data:()=>x}))};listeners[name].forEach(f=>f(snap))};
+  const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'');
+  const clean=o=>{const c={...o};delete c.id;return c};
+  const api={
+    collection:name=>({onSnapshot(f){listeners[name].push(f);emit(name)},async add(data){const id=uid();await tx(name,'readwrite',st=>st.put(clean(data),id));emit(name);return{id}}}),
+    doc:path=>{const [name,id]=path.split('/');return{
+      async update(data){const cur=await tx(name,'readonly',st=>st.get(id))||{};await tx(name,'readwrite',st=>st.put({...cur,...clean(data)},id));emit(name)},
+      async set(data){await tx(name,'readwrite',st=>st.put(clean(data),id));emit(name)},
+      async delete(){await tx(name,'readwrite',st=>st.delete(id));emit(name)}}},
+    all,
+    async putBlob(id,blob){await tx('blobs','readwrite',st=>st.put(blob,id))},
+    getBlob:id=>tx('blobs','readonly',st=>st.get(id)),
+    async delBlob(id){await tx('blobs','readwrite',st=>st.delete(id))},
+    uid
+  };
+  return api;
+})();
+const localAssets={
+  async upload(file){const id=local.uid();await local.putBlob(id,new Blob([await file.arrayBuffer()],{type:'application/pdf'}));return{id}},
+  delete:id=>local.delBlob(id)
+};
+/* save a file: share sheet on iPad (works offline), else a normal download */
+const localDownloads={
+  async save({filename,data}){
+    const type=filename.endsWith('.pdf')?'application/pdf':'application/json';
+    const file=new File([data],filename,{type});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:filename});return{status:'saved'}}
+      catch(e){if(e.name==='AbortError')throw{code:'declined'};}
+    }
+    const url=URL.createObjectURL(file);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);return{status:'saved'};
+  }
+};
+
+/* ---------- backup ---------- */
+const b64=async blob=>{const buf=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<buf.length;i+=0x8000)s+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));return btoa(s)};
+const unb64=(s,type)=>{const bin=atob(s);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type})};
+async function makeBackup(){
+  const sh=await local.all('sheets'),st=await local.all('setlists'),blobs={};
+  for(const x of sh)if(x.assetId){const b=await local.getBlob(x.assetId);if(b)blobs[x.assetId]=await b64(b)}
+  return {app:'bass-setlists',version:1,created:new Date().toISOString(),sheets:sh,setlists:st,blobs};
+}
+async function restoreBackup(data){
+  if(!data||data.app!=='bass-setlists')throw new Error('Das ist keine Sicherung dieser App');
+  for(const [id,s] of Object.entries(data.blobs||{}))await local.putBlob(id,unb64(s,'application/pdf'));
+  for(const x of data.sheets||[])await local.doc('sheets/'+x.id).set(x);
+  for(const x of data.setlists||[])await local.doc('setlists/'+x.id).set(x);
+  return (data.sheets||[]).length;
+}
+$('btn-backup').onclick=async()=>{
+  try{status('Sicherung wird erstellt …');const d=await makeBackup();const t=new Date();
+    const name=`Bass-Setlists-Sicherung ${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}.json`;
+    await localDownloads.save({filename:name,data:JSON.stringify(d)});status('');ls.set('lastBackup',Date.now());storeInfo()}
+  catch(e){status(e?.code==='declined'?'':'Sicherung fehlgeschlagen: '+(e.message||e))}
+};
+$('btn-restore').onclick=()=>$('restore-file').click();
+$('restore-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{status('Sicherung wird geladen …');const n=await restoreBackup(JSON.parse(await f.text()));status(n+' Cheatsheets aus der Sicherung übernommen.');setTimeout(()=>status(''),4000)}
+  catch(err){status('Sicherung konnte nicht geladen werden: '+(err.message||err))}};
+
+async function storeInfo(){
+  const el=$('store-info');if(!el)return;let t='Alles liegt nur auf diesem Gerät und funktioniert ohne Internet.';
+  try{if(navigator.storage?.estimate){const e=await navigator.storage.estimate();t+=` Belegt: ${(e.usage/1048576).toFixed(1)} MB.`}}catch(e){}
+  const lb=ls.get('lastBackup',0);t+=lb?` Letzte Sicherung: ${new Date(lb).toLocaleDateString('de-DE')}.`:' Speicher ab und zu eine Sicherung, z. B. in iCloud Drive oder auf einen USB-Stick.';
+  el.textContent=t;
+}
+
+/* ---------- boot ---------- */
+renderLib();renderSets();
+(async()=>{
+  db=local;assets=localAssets;downloads=localDownloads;
+  try{if(navigator.storage?.persist)await navigator.storage.persist()}catch(e){}
+  let got=0;const conv=snap=>snap.docs.map(d=>({id:d.id,...d.data()}));
+  const ready=()=>{if(++got===2)status('')};
+  try{
+    db.collection('sheets').onSnapshot(s=>{sheets=conv(s);ready();renderLib();renderSets()});
+    db.collection('setlists').onSnapshot(s=>{sets=conv(s);ready();renderLib();renderSets()});
+    if(!ls.get('seeded',false)){
+      ls.set('seeded',true);
+      const have=await local.all('sheets');
+      if(!have.length){try{const r=await fetch('seed.json');if(r.ok)await restoreBackup(await r.json())}catch(e){}}
+    }
+  }catch(e){status('Speicher nicht verfügbar: '+(e.message||e))}
+  storeInfo();
+  if('serviceWorker' in navigator&&location.protocol!=='file:'){
+    try{const reg=await navigator.serviceWorker.register('sw.js');
+      reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)status('Neue Version geladen. Beim nächsten Start ist sie aktiv.')})});
+    }catch(e){}
+  }
+})();
+}
+</script>
+</body>
+</html>
